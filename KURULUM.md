@@ -20,7 +20,7 @@ Claude izin istediğinde ne yapacağını oku ve onayla.
 
 ## 2. Sonrası
 
-1. Soruları cevapla, beğendiğin 2-4 örnek videoyu ver (birbirine yakın olsun, atla deve olmasın).
+1. Hızlı (10 soru) ya da detaylı (20 soru civarı) turu seç, soruları cevapla, beğendiğin 2-4 örnek videoyu ver (birbirine yakın olsun, atla deve olmasın).
 2. Videonu ver, ilk versiyon çıksın.
 3. Mini editörde izle, çubuğa tıklayıp not bırak, "Claude'a gönder" de.
 4. Claude videoyu düzeltir ve kalıcı olanları senin edit skill'ine yazar.
@@ -32,5 +32,6 @@ Bir dahaki sefere: videonu ver ve **"benim stilimle editle"** de.
 - İlk kurulum birkaç dakika sürer. İlk videoda konuşmayı yazıya döken model iner (yaklaşık 500 MB).
 - Videon bilgisayarında işlenir, bir yere yüklenmez. Claude yazı dökümünü ve birkaç kareyi görür.
 - Orijinal videona dokunulmaz, her deneme ayrı dosya olur (v1, v2...).
-- Kesim, altyazı, başlık, yazı kartı, yakınlaştırma, müzik ve görsel ekleme yapar.
+- Kesim, tekrar ve dolgu kelime temizliği, altyazı, başlık, yazı kartı, yakınlaştırma, ilerleme çubuğu,
+  ses temizleme, müzik ve görsel ekleme yapar.
   Karmaşık hareketli grafik yapmaz.

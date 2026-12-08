@@ -35,12 +35,14 @@ def main():
         sys.exit(f"Bu skill zaten var: {target}\nÜstüne yazılmadı. Güncellemek için dosyaları düzenle "
                  "ya da --ad ile başka bir isim ver.")
     (target / "scripts").mkdir(parents=True)
-    for name in ("ortak.py", "edit.py", "kurulum.py"):
+    for name in ("ortak.py", "edit.py", "kalite.py", "kurulum.py"):
         shutil.copy(HERE / name, target / "scripts" / name)
     write_json(target / "stil.json", merge(DEFAULT_STYLE, answers))
     template = (HERE.parent / "sablon" / "SKILL.md").read_text(encoding="utf-8")
     (target / "SKILL.md").write_text(template.replace("{{AD}}", args.ad), encoding="utf-8")
-    shutil.copy(HERE.parent / "references" / "stil-ve-plan.md", target / "stil-ve-plan.md")
+    (target / "referans").mkdir()
+    for name in ("stil-ve-plan.md", "kurgu-ilkeleri.md", "feedback-sozlugu.md", "kalite-kontrol.md"):
+        shutil.copy(HERE.parent / "references" / name, target / "referans" / name)
     print(f"Kişisel edit skill'i hazır: {target}")
     print("Şimdi SKILL.md içindeki 'Kurallarım' bölümünü cevaplara göre doldur.")
 

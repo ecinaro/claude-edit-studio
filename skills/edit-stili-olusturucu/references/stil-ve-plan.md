@@ -36,6 +36,9 @@ Sadece değişen alanları yazmak yeterli, kalanlar varsayılandan gelir.
 | `efekt.gecis_sesi` | `yok`, `whoosh`, `pop` | `yok` |
 | `renk` | `dogal`, `sicak`, `soguk`, `sinematik`, `canli`, `siyah-beyaz` | `dogal` |
 | `ses_seviyesi` | hedef yükseklik (LUFS) | -14 |
+| `ses_temizle` | uğultu ve sabit gürültüyü azaltır | false |
+| `altyazi.animasyon` | `yok`, `pop` (küçükten büyür), `belirme` | `yok` |
+| `ilerleme_cubugu.acik`, `.renk`, `.konum` (`ust` / `alt`), `.kalinlik` | videonun ne kadarının bittiğini gösteren çizgi | kapalı, kırmızı, üstte, 10 |
 
 ## plan.json (sadece bu video; zamanlar KAYNAK videonun saniyesi)
 

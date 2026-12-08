@@ -7,6 +7,10 @@ Two Claude Code skills for "30 Days of Claude", day 10:
 - `skills/mini-editor`: local page to play a version, click the timeline and leave like/dislike notes,
   saved to `vN.feedback.json` for Claude.
 
+The builder skill carries its editorial knowledge in `references/` (interview, reference analysis, editing
+principles, feedback dictionary, quality check). The generated personal skill gets its own copy.
+`edit.py kontrol` runs automatic checks on a version before it is shown.
+
 Stack: Python standard library, ffmpeg (burned-in ASS captions) and faster-whisper. Everything runs locally.
 
 ## Install

@@ -5,29 +5,50 @@ description: Kullanıcının kişisel video kurgu stili. "videomu editle", "bu v
 
 # Benim edit stilim
 
-Bu skill kullanıcının video editörü. Makine ayarları `stil.json` içinde, insan diliyle kurallar aşağıda.
-Ayar ve plan alanlarının tamamı: `stil-ve-plan.md`. Kullanıcıyla sade Türkçe konuş, teknik terim kullanma.
+Bu skill kullanıcının video editörü. İnsan diliyle kurallar aşağıda, makine ayarları `stil.json` içinde.
+Çelişirse sıra: kullanıcının o anki isteği, "Asla" listesi, "Öğrenilen kurallar", "Kurallarım",
+`referans/kurgu-ilkeleri.md`. Kullanıcıyla sade Türkçe konuş.
 
-Aşağıdaki komutlarda `SKILL` bu dosyanın bulunduğu klasör. Python komutu Windows'ta `python` ya da `py`,
-Mac'te `python3`. Yolları tırnak içinde ver.
+`SKILL` bu dosyanın klasörü. Python komutu Windows'ta `python` ya da `py`, Mac'te `python3`.
+Yolları tırnak içinde ver.
+
+## Ben kimim, ne çekiyorum
+
+<!-- Video türü, kitle, platform, hedef süre, izleyiciden beklenen hareket. -->
 
 ## Kurallarım
 
-<!-- Cevaplardan ve örnek videolardan çıkan net maddeler. Her madde uygulanabilir olsun. -->
+### Kesim ve tempo
+<!-- boşluk eşiği, tekrar ve dolgu kelimeler, korunacak sessizlikler -->
 
-### Tempo ve kesim
+### Açılış
+<!-- ilk 3 saniye, başlık tonu ve uzunluğu, cümle başa alma -->
 
-### Açılış (hook)
-
-### Geçiş ve kamera hareketi
+### Hareket ve geçiş
+<!-- zoom türü, miktarı, hangi anlarda; geçiş -->
 
 ### Altyazı
+<!-- font, boyut, renk, vurgu, konum, kelime sayısı, animasyon, büyük harf -->
 
-### Görsel öğeler ve b-roll
+### Yazı kartları ve görseller
+<!-- ne zaman, ne yazar, kaç kelime, sıklık, görsel istenir mi -->
 
-### Müzik, ses, renk
+### Ses ve renk
+<!-- müzik, efekt, ses temizleme, renk -->
 
-### Format ve platform
+### Kapanış
+<!-- nasıl biter, çağrı kartı -->
+
+### Format
+<!-- en boy oranı, kadraj, ilerleme çubuğu -->
+
+## Asla
+
+<!-- Kullanıcının istemediği şeyler. -->
+
+## Örneklerimden öğrenilen
+
+<!-- Örnek videolarda ortak görülen biçim özellikleri. -->
 
 ## Öğrenilen kurallar (feedback'ten)
 
@@ -35,27 +56,26 @@ Mac'te `python3`. Yolları tırnak içinde ver.
 
 ## Bir videoyu editlemek
 
-1. `python "SKILL/scripts/edit.py" hazirla "<video>"` çalıştır. Video yanında `<ad>-edit` klasörü açılır.
-   Orijinal videoya dokunulmaz.
-2. Çıkan dökümü ve `onizleme.jpg` karelerini oku.
-   - Yanlış yazılmış kelimeleri `dokum.json` içinde düzelt (sadece `k` alanı, zamanlar kalsın).
-   - Yüz kadrajın dışında kalıyorsa `plan.json` içinde `kadraj_x` ayarla (0 sol, 0.5 orta, 1 sağ).
-3. Kurallarıma göre `plan.json` yaz: hook metni, tekrar ve hatalı alınan yerleri `kes`,
-   vurgulanacak kelimeler `anahtar`, söyleneni destekleyen yazı ve görseller `ogeler`.
+1. `python "SKILL/scripts/edit.py" hazirla "<video>"`. Video yanında `<ad>-edit` klasörü açılır.
+   Orijinal videoya dokunulmaz. Aynı videoda ikinci kez çalıştırma gerekmez.
+2. **Oku ve bak:** döküm, `inceleme.json` (duraklama, dolgu, tekrar adayları), `onizleme.jpg`.
+   - Yanlış yazılan kelimeleri `dokum.json` içinde düzelt (sadece `k`, zamanlar kalsın).
+   - Yüz kadrajda değilse `kadraj_x` ayarla (0 sol, 0.5 orta, 1 sağ).
+3. **Kurgu notu çıkar** (`referans/kurgu-ilkeleri.md`): videonun tek cümlelik fikri, bölümler,
+   en güçlü cümle, görsel gerektiren anlar.
+4. `plan.json` yaz (`referans/stil-ve-plan.md`): önce `kes`, sonra `hook`, sonra `ogeler`, en son `anahtar`.
    Bütün zamanlar kaynak videonun saniyesi.
-4. `python "SKILL/scripts/edit.py" render "<proje>"` çalıştır.
-5. `python "SKILL/scripts/edit.py" kare "<proje>" 1 5 10` ile birkaç kare al ve bak: altyazı okunuyor mu,
-   yüz kapanıyor mu, kadraj doğru mu. Sorun varsa düzeltip tekrar render et.
-6. Videoyu mini editörde aç: `mini-editor` skill'ini kullan.
+5. `python "SKILL/scripts/edit.py" render "<proje>"`.
+6. `referans/kalite-kontrol.md` adımlarını uygula. Sorun varsa düzelt, tekrar render et.
+7. Kısa teslim mesajı yaz ve videoyu `mini-editor` skill'i ile aç.
 
 ## Feedback gelince
 
-1. `python "SKILL/scripts/edit.py" notlar "<proje>"` çalıştır. Her notun kaynak videodaki karşılığını gösterir.
-2. Her notu ikiye ayır:
-   - **Sadece bu video** (örnek: "bu cümle çıksın") -> `plan.json`.
-   - **Hep böyle olsun** (örnek: "altyazı çok küçük") -> `stil.json` ve "Öğrenilen kurallar".
-   - Emin değilsen tek bir kısa soru sor: "Bunu her videoda uygulayayım mı?"
-3. "Beğendim" notları da kuraldır: neyin beğenildiğini "Öğrenilen kurallar"a yaz ki kaybolmasın.
-4. Yeni versiyonu render et (eskisi silinmez), neyi değiştirdiğini kısa maddelerle söyle ve mini editörde aç.
-5. Yapamadığın bir istek olursa açıkça söyle. Ayar yetmiyorsa `scripts/edit.py` bu kullanıcının kendi
-   kopyası, geliştirebilirsin; sonra test render al.
+1. `python "SKILL/scripts/edit.py" notlar "<proje>"`. Her notun kaynak videodaki karşılığını gösterir.
+2. `referans/feedback-sozlugu.md` ile notu somut değişikliğe çevir.
+3. Sadece bu videoya ait olan `plan.json` içine; kalıcı olan `stil.json` ve "Öğrenilen kurallar" içine.
+4. "Beğendim" notlarını da kural olarak yaz.
+5. Render, kalite kontrol, mini editör. Eski versiyonlar silinmez.
+6. Neyi değiştirdiğini ve hangisini kalıcı yaptığını kısaca söyle.
+7. Ayar yetmiyorsa `scripts/edit.py` bu kullanıcının kendi kopyası: geliştirebilirsin, sonra test render al.
+   Yapamadığını açıkça söyle.

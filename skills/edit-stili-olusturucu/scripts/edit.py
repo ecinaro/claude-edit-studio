@@ -1,7 +1,8 @@
 """Rule-based video editor on top of ffmpeg.
 
-  edit.py hazirla VIDEO [--proje DIR] [--model small] [--dil tr]   transcript + preview frames
+  edit.py hazirla VIDEO [--proje DIR] [--model small] [--dil tr]   transcript, cut candidates, frames
   edit.py render PROJE --stil stil.json                            writes vN.mp4 + vN.harita.json
+  edit.py kontrol PROJE [--surum N]                                checks to run before showing a version
   edit.py notlar PROJE [--surum N]                                 feedback mapped to source time
   edit.py kare PROJE SANIYE... [--surum N]                         frames from a version, for checking
   edit.py font "Anton"                                             download a free Google Font
@@ -19,6 +20,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+import kalite
 import ortak
 from ortak import probe, read_json, run, write_json
 
@@ -42,12 +44,14 @@ DEFAULT_STYLE = {
     "zoom": {"tip": "punch", "miktar": 1.12},
     "altyazi": {"acik": True, "font": "Arial", "boyut": "orta", "renk": "#FFFFFF", "vurgu_renk": "#FFE14D",
                 "vurgu": "kelime", "konum": "alt", "kelime_sayisi": 4, "buyuk_harf": False,
-                "kalin": True, "stil": "kontur", "alt_bosluk": None, "tek_satir": False},
+                "kalin": True, "stil": "kontur", "alt_bosluk": None, "tek_satir": False, "animasyon": "yok"},
     "hook": {"acik": True, "sure": 2.5, "boyut": 92, "renk": "#FFFFFF", "zemin": "#000000"},
     "muzik": {"dosya": None, "ses_db": -22, "kisilsin": True},
     "efekt": {"gecis_sesi": "yok"},
     "renk": "dogal",
     "ses_seviyesi": -14,
+    "ses_temizle": False,
+    "ilerleme_cubugu": {"acik": False, "renk": "#E5322D", "konum": "ust", "kalinlik": 10},
 }
 
 
@@ -88,6 +92,15 @@ def cmd_hazirla(args):
     print(f"Önizleme kareleri: {project / 'onizleme.jpg'}")
     for line in sentences(words):
         print(f"  [{line[0]['b']:7.2f} - {line[-1]['s']:7.2f}] {' '.join(w['k'] for w in line)}")
+    found = kalite.inspect_speech(words)
+    write_json(project / "inceleme.json", found)
+    for a, b in found["duraklamalar"]:
+        print(f"  duraklama {a:.2f}-{b:.2f}")
+    for item in found["dolgu_kelimeler"]:
+        print(f"  dolgu adayı {item['bas']:.2f}-{item['bit']:.2f}: {item['k']}")
+    for item in found["tekrarlar"]:
+        a, b = item["ilk_deneme"]
+        print(f"  tekrar adayı {a:.2f}-{b:.2f}: {item['ifade']}")
 
 
 def sentences(words, limit=14, gap=0.7):
@@ -368,19 +381,22 @@ def write_ass(path, groups, cards, hook, style, size):
             gap = " \\h" if sub["vurgu"] == "kelime-kutu" else " "
             line = gap.join(one(j, t) for j, t in enumerate(texts))
             # Optionally shrink long groups so a second line never climbs onto the face.
-            room = (width - 2 * side) / (font_size * 0.5)
+            glyph = 0.32 if sub["font"] in ("Anton", "Bebas Neue", "Oswald", "Impact") else 0.5  # condensed fonts
+            room = (width - 2 * side) / (font_size * glyph)
             length = len(" ".join(texts))
             if not sub["tek_satir"] or length <= room:
                 return line
             fit = f"{{\\fs{round(font_size * room / length)}}}"
             return fit + line.replace("{\\r}", "{\\r}" + fit)
 
+        entrance = {"pop": "{\\fscx82\\fscy82\\t(0,90,\\fscx100\\fscy100)}",
+                    "belirme": "{\\fad(110,0)}"}.get(sub["animasyon"], "")
         if sub["vurgu"] in ("kelime", "kelime-kutu"):
             for j, (_, start, _) in enumerate(group):
                 stop = group[j + 1][1] if j + 1 < len(group) else end
-                event(0, start, stop, "Alt", paint(j))
+                event(0, start, stop, "Alt", ("" if j else entrance) + paint(j))
         else:
-            event(0, group[0][1], end, "Alt", paint(-1))
+            event(0, group[0][1], end, "Alt", entrance + paint(-1))
     if hook:
         text = ass_safe(upper_tr(hook[0]) if sub["buyuk_harf"] else hook[0])
         event(2, 0, hook[1], "Hook", "{\\fad(0,150)}" + text)
@@ -490,9 +506,19 @@ def cmd_render(args):
                      f"enable='between(t,{item['bas']:.3f},{item['bit']:.3f})'[o{index}]")
         video_label = f"o{index}"
         index += 1
+    bar = style["ilerleme_cubugu"]
+    if bar["acik"]:
+        thick = max(2, round(float(bar["kalinlik"]) * min(width, height) / 1080 / 2) * 2)
+        top = 0 if bar["konum"] == "ust" else height - thick
+        graph.append(f"color=c=0x{bar['renk'].lstrip('#')}:s={width}x{thick}:r={FPS}:d={total:.3f}[serit]")
+        graph.append(f"[{video_label}][serit]overlay=x='-w+w*t/{total:.3f}':y={top}:eof_action=pass[cubuk]")
+        video_label = "cubuk"
     graph.append(f"[{video_label}]ass=yazi.ass:fontsdir=fonts,format=yuv420p[vson]")
 
-    mix = []
+    mix, voice = [], "[0:a]"
+    if style["ses_temizle"]:  # rumble and steady noise (car, fan, air conditioner)
+        graph.append("[0:a]highpass=f=80,afftdn=nr=12:nf=-30[temiz]")
+        voice = "[temiz]"
     music = style["muzik"].get("dosya")
     if music:
         inputs += ["-stream_loop", "-1", "-i", str(resolve(project, music))]
@@ -500,13 +526,13 @@ def cmd_render(args):
                      f"afade=t=out:st={max(0, total - 1.5):.3f}:d=1.5[muz]")
         index += 1
         if style["muzik"]["kisilsin"]:
-            graph.append("[0:a]asplit[ses][anahtar]")
+            graph.append(f"{voice}asplit[ses][anahtar]")
             graph.append("[muz][anahtar]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[muzk]")
             mix = ["[ses]", "[muzk]"]
         else:
-            mix = ["[0:a]", "[muz]"]
+            mix = [voice, "[muz]"]
     else:
-        mix = ["[0:a]"]
+        mix = [voice]
 
     sounds = []
     effect = style["efekt"]["gecis_sesi"]
@@ -541,7 +567,8 @@ def cmd_render(args):
 
     write_json(project / f"v{version}.harita.json", {
         "surum": version, "video": out.name, "sure": total, "hiz": speed, "segmentler": segments,
-        "altyazilar": captions, "ogeler": items, "stil": {k: v for k, v in style.items() if k != "_anahtar"},
+        "altyazilar": captions, "ogeler": items,
+        "hook": {"metin": hook[0], "sure": hook[1]} if hook else None, "stil": {k: v for k, v in style.items() if k != "_anahtar"},
     })
     shutil.rmtree(work, ignore_errors=True)
     print(f"Hazır: {out}")
@@ -553,6 +580,25 @@ def cmd_render(args):
 def latest(project, pattern):
     found = {int(m.group(1)): p for p in project.iterdir() if (m := re.fullmatch(pattern, p.name))}
     return max(found) if found else None
+
+
+def cmd_kontrol(args):
+    project = Path(args.proje).resolve()
+    version = args.surum or latest(project, r"v(\d+)\.mp4")
+    chart = read_json(project / f"v{version}.harita.json") if version else None
+    if not chart:
+        sys.exit("Henüz render yok.")
+    video = project / f"v{version}.mp4"
+    problems, facts, moments = kalite.check(chart, video)
+    sheet = project / f"v{version}-kontrol.jpg"
+    kalite.contact_sheet(video, moments, sheet)
+    print(f"v{version} kontrolü")
+    for fact in facts:
+        print(f"  {fact}")
+    print(f"Sorun adayları: {len(problems)}")
+    for problem in problems:
+        print(f"  - {problem}")
+    print(f"Gözle bakılacak kareler: {sheet}")
 
 
 def cmd_notlar(args):
@@ -628,6 +674,9 @@ def main():
     p = sub.add_parser("render")
     p.add_argument("proje")
     p.add_argument("--stil")
+    p = sub.add_parser("kontrol")
+    p.add_argument("proje")
+    p.add_argument("--surum", type=int)
     p = sub.add_parser("notlar")
     p.add_argument("proje")
     p.add_argument("--surum", type=int)

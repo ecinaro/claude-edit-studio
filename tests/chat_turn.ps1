@@ -1,12 +1,12 @@
 # One turn of a headless Claude Code session that acts as the viewer's machine (manual E2E test).
 # Usage: .\chat_turn.ps1 "message"   (the session id is kept in work\session.txt)
-param([Parameter(Mandatory)][string]$Message)
+param([Parameter(Mandatory)][string]$Message, [string]$Folder = "izleyici")
 $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $OutputEncoding = [Text.Encoding]::UTF8
 $root = Split-Path $PSScriptRoot
 $env:EDIT_ARACLARI_DIR = "$root\tests\work\araclar"
-Set-Location "$root\tests\work\izleyici"
+Set-Location "$root\tests\work\$Folder"
 $idFile = "$root\tests\work\session.txt"
 $cli = @("-p", "--output-format", "json", "--model", "sonnet", "--setting-sources", "project",
     "--strict-mcp-config", "--permission-mode", "acceptEdits",

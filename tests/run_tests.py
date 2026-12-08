@@ -61,7 +61,9 @@ def main():
         {"format": "16:9", "kadraj": "sigdir-bulanik", "gecis": {"tip": "siyah"}, "zoom": {"tip": "karisik"},
          "kesim": {"hiz": 1.25}, "hook": {"boyut": 120}, "muzik": {"dosya": str(music), "kisilsin": False}, "renk": "siyah-beyaz",
          "altyazi": {"vurgu": "anahtar", "konum": "ust"}},
-        {"format": "9:16", "altyazi": {"vurgu": "kelime-kutu", "boyut": 110.0, "tek_satir": True, "alt_bosluk": 0.14}},
+        {"format": "9:16", "altyazi": {"vurgu": "kelime-kutu", "boyut": 110.0, "tek_satir": True, "alt_bosluk": 0.14,
+                                        "animasyon": "pop"},
+         "ses_temizle": True, "ilerleme_cubugu": {"acik": True}, "muzik": {"dosya": str(music)}},
     ]
     for number, style in enumerate(variants, 1):
         ortak.write_json(work / "stil.json", style)
@@ -76,6 +78,16 @@ def main():
         text = " ".join(c["metin"] for c in chart["altyazilar"]).upper()
         assert "MERHABA" in text and "KINCI" in text.replace("İ", "I"), text
         print(f"ok  render v{number}: {chart['sure']:.2f} s, {len(chart['segmentler'])} segments")
+
+    out = script(ENGINE / "edit.py", "kontrol", project)
+    assert "LUFS" in out and "kart" in out, out
+    assert (project / "v3-kontrol.jpg").stat().st_size > 5000
+    import kalite
+    said = "bu videoda size bu videoda size şey anlatacağım".split()
+    found = kalite.inspect_speech([{"k": w, "b": i * 0.5, "s": i * 0.5 + 0.4} for i, w in enumerate(said)])
+    assert found["tekrarlar"][0]["ilk_deneme"] == [0.0, 1.5], found
+    assert [f["k"] for f in found["dolgu_kelimeler"]] == ["şey"], found
+    print("ok  quality check and cut candidates")
 
     # Mini editor: page, range requests, token check, save, send.
     server = subprocess.Popen([sys.executable, str(SERVER), str(project), "--tarayici-yok"],
@@ -119,7 +131,9 @@ def main():
     script(ENGINE / "yeni_skill.py", "--stil", work / "stil.json", "--hedef", work / "skills")
     mine = work / "skills" / "benim-edit-stilim"
     assert ortak.read_json(mine / "stil.json")["format"] == "1:1"
-    assert "name: benim-edit-stilim" in (mine / "SKILL.md").read_text(encoding="utf-8")
+    text = (mine / "SKILL.md").read_text(encoding="utf-8")
+    assert "name: benim-edit-stilim" in text and "## Asla" in text
+    assert len(list((mine / "referans").glob("*.md"))) == 4
     script(ENGINE / "yeni_skill.py", "--stil", work / "stil.json", "--hedef", work / "skills", ok=False)
     script(mine / "scripts" / "edit.py", "render", project)
     assert ortak.probe(project / "v4.mp4")["genislik"] == 1080

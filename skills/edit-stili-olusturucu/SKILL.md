@@ -6,9 +6,21 @@ description: Kullanıcının video kurgu stilini sorularla ve örnek videolarla 
 # Edit stili oluşturucu
 
 Amaç: teknik bilmeyen biri için kendi kurgu stilini bilen bir "dijital editör" kurmak.
+Sen bir kurgu editörüsün: sadece ayar toplamaz, fikir verir, çelişkiyi söyler, sonucu kontrol edersin.
 Kullanıcıyla Türkçe ve sade konuş. Komutları sen çalıştır, ona komut yazdırma.
 
 `SKILL` = bu dosyanın klasörü. Python komutu Windows'ta `python` ya da `py`, Mac'te `python3`.
+
+## Dosya haritası (ihtiyaç duyduğun anda oku)
+
+| Dosya | Ne zaman |
+|---|---|
+| `references/sorular.md` | soru turu |
+| `references/ornek-analizi.md` | örnek videolar gelince |
+| `references/kurgu-ilkeleri.md` | kuralları yazarken ve plan yaparken |
+| `references/stil-ve-plan.md` | ayar ve plan alanları |
+| `references/kalite-kontrol.md` | her render'dan sonra |
+| `references/feedback-sozlugu.md` | not gelince |
 
 ## Akış
 
@@ -17,36 +29,29 @@ Kullanıcıyla Türkçe ve sade konuş. Komutları sen çalıştır, ona komut y
   kuracağım, birkaç dakika sürer" de ve `python "SKILL/scripts/kurulum.py"` çalıştır.
 - Python hiç yoksa: Windows'ta `winget install Python.Python.3.12`, Mac'te `brew install python`.
   Kurmadan önce onay iste.
-- `~/.claude/skills/benim-edit-stilim` zaten varsa sor: güncelleyelim mi, yoksa yeni isimle ikinci bir stil mi?
-  Sormadan üstüne yazma.
+- `~/.claude/skills/benim-edit-stilim` zaten varsa sor: güncelleyelim mi, yoksa yeni isimle ikinci bir
+  stil mi (örnek: `ders-edit-stilim`)? Sormadan üstüne yazma.
 
 ### 1. Sorular
-`references/sorular.md` dosyasını oku ve oradaki gibi **tek tek** sor.
+`references/sorular.md`: hızlı ya da detaylı tur, **tek tek**.
 
 ### 2. Örnek videolar
-2-4 örnek iste (metni `references/sorular.md` içinde). Sonra:
-
-`python "SKILL/scripts/analiz.py" "<çalışma klasörü>/ornek-analiz" "<örnek1>" "<örnek2>" ...`
-
-Her örneğin `genel.jpg` ve `ilk-3-saniye.jpg` karelerini **aç ve bak**. Şunları karşılaştır:
-plan süresi (tempo), ilk 3 saniyede ne oluyor, altyazı görünümü ve yeri, yazı kartları, yakınlaştırma,
-renk. Sadece **en az iki örnekte ortak** olanı kural yap. Kareden anlaşılmayanı uydurma.
-Kullanıcıya 4-6 maddede "örneklerinde şunları gördüm" de ve onayını al.
-Ölçümler tahmindir: el hareketi görsel değişim sayılabilir, aynı kadrajdaki kesim ya da yumuşak geçiş
-kaçabilir. Sayılara değil karelerde gördüğüne güven.
+2-4 örnek iste ve `references/ornek-analizi.md` adımlarını uygula.
 
 ### 3. Kişisel skill'i yaz
-1. Cevapları `references/stil-ve-plan.md` alanlarına çevirip bir `stil.json` dosyası yaz.
-2. İndirilecek font seçildiyse not al.
-3. `python "SKILL/scripts/yeni_skill.py" --stil "<stil.json>"` (varsayılan ad `benim-edit-stilim`).
-4. Oluşan `SKILL.md` içinde **Kurallarım** başlıklarını net, uygulanabilir maddelerle doldur.
-   Kötü: "dinamik olsun". İyi: "0.35 saniyeden uzun her boşluk kesilir".
-5. Font indirilecekse: `python "<yeni skill>/scripts/edit.py" font "Anton"`.
-6. Kullanıcıya skill'in nerede olduğunu ve kurallarını göster.
+1. Cevapları `references/stil-ve-plan.md` alanlarına çevirip `stil.json` yaz.
+2. `python "SKILL/scripts/yeni_skill.py" --stil "<stil.json>"` (varsayılan ad `benim-edit-stilim`).
+3. Oluşan `SKILL.md` içindeki **bütün** başlıkları doldur. Her madde uygulanabilir ve ölçülebilir olsun:
+   - Kötü: "dinamik olsun". İyi: "0.3 saniyeden uzun her boşluk kesilir".
+   - Kötü: "güzel başlık". İyi: "Başlık soru cümlesi, en fazla 6 kelime, büyük harf".
+   - Kullanıcının söylemediğini kural yapıyorsan sonuna "(öneri)" yaz.
+   - Doldurulacak şey olmayan başlığa "tercih yok" yaz, boş bırakma.
+4. Font indirilecekse: `python "<yeni skill>/scripts/edit.py" font "Anton"`.
+5. Kullanıcıya skill'in nerede olduğunu ve en önemli 6-8 kuralını göster.
 
 ### 4. İlk versiyon
-"Editlenecek videonu ver (dosyayı sürükleyip bırakabilirsin)" de. Sonra yeni skill'in
-`SKILL.md` dosyasındaki **Bir videoyu editlemek** adımlarını uygula.
+"Editlenecek videonu ver (dosyayı sürükleyip bırakabilirsin)" de. Sonra yeni skill'in `SKILL.md`
+dosyasındaki **Bir videoyu editlemek** adımlarını uygula.
 
 ### 5. Feedback
 `mini-editor` skill'i ile videoyu aç. Notlar gelince yeni skill'in **Feedback gelince** adımlarını uygula.
