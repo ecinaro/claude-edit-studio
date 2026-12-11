@@ -13,6 +13,14 @@ principles, feedback dictionary, quality check). The generated personal skill ge
 
 Stack: Python standard library, ffmpeg (burned-in ASS captions) and faster-whisper. Everything runs locally.
 
+## Showcase
+
+The mini editor: play a version, click the timeline, leave a like or dislike note, send it to Claude.
+
+![Mini editor](docs/mini-editor.png)
+
+Result of one full run (10 second raw clip, edited by the generated personal skill, after feedback round): [docs/demo-edited.mp4](docs/demo-edited.mp4)
+
 ## Install
 
 Give viewers `KURULUM.md`. Manual install: copy both folders in `skills/` to `~/.claude/skills/`, then run

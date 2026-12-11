@@ -5,7 +5,7 @@ Gerekenler: bilgisayarında Claude Code (Windows ya da Mac) ve editlenecek bir v
 ## 1. Claude Code'u aç ve bunu yapıştır
 
 ```
-Bana video editörü kur. Paket: [PAKET LINKI]
+Bana video editörü kur. Paket: https://github.com/ecinaro/claude-edit-studio
 
 1. Paketi indirip geçici bir klasöre aç. İndiremezsen benden zip dosyasını iste.
 2. İçindeki SKILL.md dosyalarını ve scriptleri kısaca incele, ne yaptıklarını bana 3 maddede söyle.
